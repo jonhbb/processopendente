@@ -78,18 +78,18 @@ create policy lembretes_all on public.lembretes for all to authenticated
   using (usuario_id = public.meu_usuario_id() or public.eh_admin())
   with check (usuario_id = public.meu_usuario_id() or public.eh_admin());
 
--- novidades: todos leem; admin publica.
+-- novidades: todos leem; so o programador publica.
 create policy novidades_select on public.novidades for select to authenticated using (public.meu_perfil() is not null);
-create policy novidades_write  on public.novidades for all to authenticated using (public.eh_admin()) with check (public.eh_admin());
+create policy novidades_write  on public.novidades for all to authenticated using (public.meu_perfil() = 'programador') with check (public.meu_perfil() = 'programador');
 
 -- novidades_lidas: cada usuario so as proprias.
 create policy novidades_lidas_all on public.novidades_lidas for all to authenticated
   using (usuario_id = public.meu_usuario_id()) with check (usuario_id = public.meu_usuario_id());
 
--- configuracoes: todos leem; so programador altera.
+-- configuracoes: todos leem; administrador/programador alteram.
 create policy configuracoes_select on public.configuracoes for select to authenticated using (public.meu_perfil() is not null);
 create policy configuracoes_write  on public.configuracoes for all to authenticated
-  using (public.meu_perfil() = 'programador') with check (public.meu_perfil() = 'programador');
+  using (public.eh_admin()) with check (public.eh_admin());
 
 -- monitoramento_atividade mantem a politica anon existente (id = 1).
 -- "Atualizar": RLS ligado, sem politicas = acesso so via service_role.
